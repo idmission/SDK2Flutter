@@ -1,0 +1,28 @@
+# Dependabot for this public SDK sample (runs weekly, after the org security scan).
+# Security fixes: all open alerts in a manifest come as ONE grouped PR.
+# Version updates: minor/patch bumps grouped into one weekly PR per manifest.
+# Major versions are skipped: do them as a planned upgrade.
+version: 2
+updates:
+- package-ecosystem: pub
+  directories:
+  - "/flutter_plugin_identity_sdk"
+  - "/flutter_plugin_identity_sdk/example"
+  schedule:
+    interval: weekly
+    day: monday
+  open-pull-requests-limit: 5
+  groups:
+    security-fixes:
+      applies-to: security-updates
+      patterns:
+      - "*"
+    minor-and-patch:
+      applies-to: version-updates
+      update-types:
+      - minor
+      - patch
+  ignore:
+  - dependency-name: "*"
+    update-types:
+    - version-update:semver-major
