@@ -7,6 +7,8 @@ import com.idmission.sdk2.capture.IdMissionCaptureLauncher;
 import com.idmission.sdk2.capture.presentation.camera.helpers.CaptureBack;
 import com.idmission.sdk2.capture.presentation.camera.helpers.ProcessedCapture;
 import com.idmission.sdk2.identityproofing.IdentityProofingSDK;
+import com.idmission.sdk2.client.model.AdditionalCustomerFlagData;
+import com.idmission.sdk2.client.model.SDKCustomizationOptions;
 import android.os.Parcelable;
 import org.json.JSONObject;
 import java.util.ArrayList;
@@ -23,10 +25,16 @@ public class CallPluginActivity extends Activity {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         int serviceID = getIntent().getIntExtra("serviceID", 20);
+        // Optional per-request options. Null means "not sent": the SDK then uses
+        // its defaults, exactly as when the shorter overloads are called.
+        AdditionalCustomerFlagData flags =
+                IdmOptionsMapper.buildFlags(this, getIntent().getStringExtra("additionalFlags"));
+        SDKCustomizationOptions customization =
+                IdmOptionsMapper.buildCustomization(this, getIntent().getStringExtra("sdkCustomization"));
 
         if(serviceID==20){
             try {
-                IdentityProofingSDK.idValidation(this, CaptureBack.AUTO);
+                IdentityProofingSDK.idValidation(this, CaptureBack.AUTO, flags, customization);
             } catch (Exception e) {
                 result = "SDK is not initialized. Please ensure initialization is completed before use.";
                 FlutterPluginIdentitySdkPlugin.sendResponse();
@@ -34,7 +42,7 @@ public class CallPluginActivity extends Activity {
             }
         }else if(serviceID==10){
             try {
-                IdentityProofingSDK.idValidationAndMatchFace(this, CaptureBack.AUTO);
+                IdentityProofingSDK.idValidationAndMatchFace(this, CaptureBack.AUTO, flags, customization);
             } catch (Exception e) {
                 result = "SDK is not initialized. Please ensure initialization is completed before use.";
                 FlutterPluginIdentitySdkPlugin.sendResponse();
@@ -42,7 +50,7 @@ public class CallPluginActivity extends Activity {
             }
         }else if(serviceID==185){
             try {
-                IdentityProofingSDK.identifyCustomer(this);
+                IdentityProofingSDK.identifyCustomer(this, flags, customization);
             } catch (Exception e) {
                 result = "SDK is not initialized. Please ensure initialization is completed before use.";
                 FlutterPluginIdentitySdkPlugin.sendResponse();
@@ -50,7 +58,7 @@ public class CallPluginActivity extends Activity {
             }
         }else if(serviceID==660){
             try {
-                IdentityProofingSDK.liveFaceCheck(this);
+                IdentityProofingSDK.liveFaceCheck(this, customization, flags);
             } catch (Exception e) {
                 result = "SDK is not initialized. Please ensure initialization is completed before use.";
                 FlutterPluginIdentitySdkPlugin.sendResponse();
@@ -60,7 +68,7 @@ public class CallPluginActivity extends Activity {
             int uniqueCustomerNumber = getIntent().getIntExtra("uniqueCustomerNumber",0);
                 try {
                     if(uniqueCustomerNumber>0){
-                        IdentityProofingSDK.idValidationAndcustomerEnroll(CallPluginActivity.this, uniqueCustomerNumber+"");
+                        IdentityProofingSDK.idValidationAndcustomerEnroll(CallPluginActivity.this, uniqueCustomerNumber+"", CaptureBack.AUTO, flags, customization);
                     }else{
                         result = "Unique customer number is required.";
                         FlutterPluginIdentitySdkPlugin.sendResponse();
@@ -75,7 +83,7 @@ public class CallPluginActivity extends Activity {
             int uniqueCustomerNumber = getIntent().getIntExtra("uniqueCustomerNumber",0);
                 try {
                     if(uniqueCustomerNumber>0){
-                        IdentityProofingSDK.customerEnrollBiometrics(CallPluginActivity.this, uniqueCustomerNumber+"");
+                        IdentityProofingSDK.customerEnrollBiometrics(CallPluginActivity.this, uniqueCustomerNumber+"", flags, customization);
                     }else{
                         result = "Unique customer number is required.";
                         FlutterPluginIdentitySdkPlugin.sendResponse();
@@ -90,7 +98,7 @@ public class CallPluginActivity extends Activity {
             int uniqueCustomerNumber = getIntent().getIntExtra("uniqueCustomerNumber",0);
                     try {
                         if(uniqueCustomerNumber>0){
-                            IdentityProofingSDK.customerVerification(CallPluginActivity.this, uniqueCustomerNumber+"");
+                            IdentityProofingSDK.customerVerification(CallPluginActivity.this, uniqueCustomerNumber+"", flags, customization);
                         }else{
                             result = "Unique customer number is required.";
                             FlutterPluginIdentitySdkPlugin.sendResponse();

@@ -1,5 +1,9 @@
 
 import 'flutter_plugin_identity_sdk_platform_interface.dart';
+import 'idm_options.dart';
+
+export 'idm_options.dart';
+export 'idm_sdk_settings.dart';
 
 class FlutterPluginIdentitySdk {
   /// Returns the host OS version. This comes from the Flutter plugin template
@@ -41,34 +45,60 @@ class FlutterPluginIdentitySdk {
           enableDebugMode: debug.contains('y'));
   }
 
-  static Future<String?> idm_sdk_serviceID20(
-      String captureBack, int clientTraceId) async {
-    return FlutterPluginIdentitySdkPlatform.instance.idm_sdk_serviceID20(captureBack, clientTraceId);
+  // Every service accepts two optional named parameters:
+  // - additionalFlags: request flags such as deduplication, manual review or
+  //   client trace ID (see IdmAdditionalFlags).
+  // - sdkCustomization: SDK settings and capture-screen customization for this
+  //   call (see IdmSdkCustomization).
+  // Leave them out to keep the SDK and account defaults.
+
+  /// Service 20 - ID Validation.
+  static Future<String?> idm_sdk_serviceID20(String captureBack, int clientTraceId,
+      {IdmAdditionalFlags? additionalFlags, IdmSdkCustomization? sdkCustomization}) async {
+    return FlutterPluginIdentitySdkPlatform.instance.idm_sdk_serviceID20(captureBack, clientTraceId,
+        additionalFlags: additionalFlags, sdkCustomization: sdkCustomization);
   }
 
-  static Future<String?> idm_sdk_serviceID10(
-      String captureBack, int clientTraceId) async {
-    return FlutterPluginIdentitySdkPlatform.instance.idm_sdk_serviceID10(captureBack, clientTraceId);
+  /// Service 10 - ID Validation + Face Match.
+  static Future<String?> idm_sdk_serviceID10(String captureBack, int clientTraceId,
+      {IdmAdditionalFlags? additionalFlags, IdmSdkCustomization? sdkCustomization}) async {
+    return FlutterPluginIdentitySdkPlatform.instance.idm_sdk_serviceID10(captureBack, clientTraceId,
+        additionalFlags: additionalFlags, sdkCustomization: sdkCustomization);
   }
 
-  static Future<String?> idm_sdk_serviceID50(int uniqueCustomerNumber) async {
-    return FlutterPluginIdentitySdkPlatform.instance.idm_sdk_serviceID50(uniqueCustomerNumber);
+  /// Service 50 - ID Validation + Customer Enroll.
+  static Future<String?> idm_sdk_serviceID50(int uniqueCustomerNumber,
+      {IdmAdditionalFlags? additionalFlags, IdmSdkCustomization? sdkCustomization}) async {
+    return FlutterPluginIdentitySdkPlatform.instance.idm_sdk_serviceID50(uniqueCustomerNumber,
+        additionalFlags: additionalFlags, sdkCustomization: sdkCustomization);
   }
 
-  static Future<String?> idm_sdk_serviceID175(int uniqueCustomerNumber) async {
-    return FlutterPluginIdentitySdkPlatform.instance.idm_sdk_serviceID175(uniqueCustomerNumber);
+  /// Service 175 - Customer Enroll Biometrics.
+  static Future<String?> idm_sdk_serviceID175(int uniqueCustomerNumber,
+      {IdmAdditionalFlags? additionalFlags, IdmSdkCustomization? sdkCustomization}) async {
+    return FlutterPluginIdentitySdkPlatform.instance.idm_sdk_serviceID175(uniqueCustomerNumber,
+        additionalFlags: additionalFlags, sdkCustomization: sdkCustomization);
   }
 
-  static Future<String?> idm_sdk_serviceID105(int uniqueCustomerNumber) async {
-    return FlutterPluginIdentitySdkPlatform.instance.idm_sdk_serviceID105(uniqueCustomerNumber);
+  /// Service 105 - Customer Verification.
+  static Future<String?> idm_sdk_serviceID105(int uniqueCustomerNumber,
+      {IdmAdditionalFlags? additionalFlags, IdmSdkCustomization? sdkCustomization}) async {
+    return FlutterPluginIdentitySdkPlatform.instance.idm_sdk_serviceID105(uniqueCustomerNumber,
+        additionalFlags: additionalFlags, sdkCustomization: sdkCustomization);
   }
 
-  static Future<String?> idm_sdk_serviceID185() async {
-    return FlutterPluginIdentitySdkPlatform.instance.idm_sdk_serviceID185();
+  /// Service 185 - Identify Customer.
+  static Future<String?> idm_sdk_serviceID185(
+      {IdmAdditionalFlags? additionalFlags, IdmSdkCustomization? sdkCustomization}) async {
+    return FlutterPluginIdentitySdkPlatform.instance.idm_sdk_serviceID185(
+        additionalFlags: additionalFlags, sdkCustomization: sdkCustomization);
   }
 
-  static Future<String?> idm_sdk_serviceID660() async {
-    return FlutterPluginIdentitySdkPlatform.instance.idm_sdk_serviceID660();
+  /// Service 660 - Live Face Check.
+  static Future<String?> idm_sdk_serviceID660(
+      {IdmAdditionalFlags? additionalFlags, IdmSdkCustomization? sdkCustomization}) async {
+    return FlutterPluginIdentitySdkPlatform.instance.idm_sdk_serviceID660(
+        additionalFlags: additionalFlags, sdkCustomization: sdkCustomization);
   }
 
   static Future<String?> submit_result() async {

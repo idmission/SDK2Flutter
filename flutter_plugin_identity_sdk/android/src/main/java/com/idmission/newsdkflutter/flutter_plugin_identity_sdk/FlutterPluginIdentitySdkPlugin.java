@@ -49,6 +49,7 @@ import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Map;
 import java.util.List;
 import io.flutter.embedding.engine.plugins.FlutterPlugin;
 import io.flutter.embedding.engine.plugins.activity.ActivityAware;
@@ -147,21 +148,25 @@ public class FlutterPluginIdentitySdkPlugin implements FlutterPlugin, MethodCall
     } else if (call.method.equals("idm_sdk_serviceID20")) {
       Intent i = new Intent(activity, CallPluginActivity.class);
       i.putExtra("serviceID", 20);
+      putRequestOptions(i, call.arguments);
       activity.startActivityForResult(i, 1);
       resultCallback = result;
     } else if (call.method.equals("idm_sdk_serviceID10")) {
       Intent i = new Intent(activity, CallPluginActivity.class);
       i.putExtra("serviceID", 10);
+      putRequestOptions(i, call.arguments);
       activity.startActivityForResult(i, 1);
       resultCallback = result;
     } else if (call.method.equals("idm_sdk_serviceID185")) {
       Intent i = new Intent(activity, CallPluginActivity.class);
       i.putExtra("serviceID", 185);
+      putRequestOptions(i, call.arguments);
       activity.startActivityForResult(i, 1);
       resultCallback = result;
     } else if (call.method.equals("idm_sdk_serviceID660")) {
       Intent i = new Intent(activity, CallPluginActivity.class);
       i.putExtra("serviceID", 660);
+      putRequestOptions(i, call.arguments);
       activity.startActivityForResult(i, 1);
       resultCallback = result;
     } else if (call.method.equals("idm_sdk_serviceID50")) {
@@ -169,6 +174,7 @@ public class FlutterPluginIdentitySdkPlugin implements FlutterPlugin, MethodCall
       int uniqueCustomerNumber = (int) map.get("uniqueCustomerNumber");
       Intent i = new Intent(activity, CallPluginActivity.class);
       i.putExtra("serviceID", 50);
+      putRequestOptions(i, call.arguments);
       i.putExtra("uniqueCustomerNumber", uniqueCustomerNumber);
       activity.startActivityForResult(i, 1);
       resultCallback = result;
@@ -177,6 +183,7 @@ public class FlutterPluginIdentitySdkPlugin implements FlutterPlugin, MethodCall
       int uniqueCustomerNumber = (int) map.get("uniqueCustomerNumber");
       Intent i = new Intent(activity, CallPluginActivity.class);
       i.putExtra("serviceID", 175);
+      putRequestOptions(i, call.arguments);
       i.putExtra("uniqueCustomerNumber", uniqueCustomerNumber);
       activity.startActivityForResult(i, 1);
       resultCallback = result;
@@ -185,6 +192,7 @@ public class FlutterPluginIdentitySdkPlugin implements FlutterPlugin, MethodCall
       int uniqueCustomerNumber = (int) map.get("uniqueCustomerNumber");
       Intent i = new Intent(activity, CallPluginActivity.class);
       i.putExtra("serviceID", 105);
+      putRequestOptions(i, call.arguments);
       i.putExtra("uniqueCustomerNumber", uniqueCustomerNumber);
       activity.startActivityForResult(i, 1);
       resultCallback = result;
@@ -192,6 +200,22 @@ public class FlutterPluginIdentitySdkPlugin implements FlutterPlugin, MethodCall
       new FinalSubmitTask(result).execute();
     } else {
       result.notImplemented();
+    }
+  }
+
+  /**
+   * Adds the optional per-request options (request flags and Android SDK
+   * customization) to a service Intent as JSON strings.
+   */
+  private static void putRequestOptions(Intent intent, Object arguments) {
+    if (!(arguments instanceof Map)) return;
+    Map<?, ?> args = (Map<?, ?>) arguments;
+    String flags = IdmOptionsMapper.toJson(args.get("additionalFlags"));
+    if (flags != null) intent.putExtra("additionalFlags", flags);
+    Object customization = args.get("sdkCustomization");
+    if (customization instanceof Map) {
+      String android = IdmOptionsMapper.toJson(((Map<?, ?>) customization).get("android"));
+      if (android != null) intent.putExtra("sdkCustomization", android);
     }
   }
 

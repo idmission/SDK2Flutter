@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_plugin_identity_sdk/flutter_plugin_identity_sdk.dart';
 
 import 'result_formatter.dart';
+import 'request_flags_page.dart';
+import 'sdk_settings_page.dart';
 import 'widgets/animated_elevated_button.dart';
 import 'widgets/captured_images.dart';
 
@@ -22,12 +24,49 @@ class _IdentityServicesPageState extends State<IdentityServicesPage> {
   String _result = '';
   Map<String, Uint8List> _images = {};
   int _uniqueCustomerNumber = 0;
+  // Saved on the Request Flags page; sent with every service call.
+  IdmAdditionalFlags _flagsSaved = const IdmAdditionalFlags();
+  // Saved on the SDK Settings page; sent with every service call.
+  IdmSdkSettings _settings = const IdmSdkSettings();
+
+  IdmAdditionalFlags? get _flags =>
+      _flagsSaved.toMap().isEmpty ? null : _flagsSaved;
+  IdmSdkCustomization? get _customization => _settings.toSdkCustomization();
+
+  int get _changedSettings => countSetSettings(_settings);
+
+  Future<void> _loadSettings() async {
+    final s = await SdkSettingsStore.load();
+    final f = await RequestFlagsStore.load();
+    if (mounted) {
+      setState(() {
+        _settings = s;
+        _flagsSaved = f;
+      });
+    }
+  }
+
+  Future<void> _openFlags() async {
+    await Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const RequestFlagsPage()));
+    await _loadSettings();
+  }
+
+  Future<void> _openSettings() async {
+    await Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const SdkSettingsPage()));
+    await _loadSettings();
+  }
+
   late TextEditingController _uniqueCustomerNumberController;
 
   @override
   void initState() {
     super.initState();
     _uniqueCustomerNumberController = TextEditingController();
+    _loadSettings();
   }
 
   @override
@@ -63,36 +102,72 @@ class _IdentityServicesPageState extends State<IdentityServicesPage> {
   }
 
   void idValidation() {
-    _handleServiceCall(FlutterPluginIdentitySdk.idm_sdk_serviceID20('', 0));
+    _handleServiceCall(
+      FlutterPluginIdentitySdk.idm_sdk_serviceID20(
+        '',
+        0,
+        additionalFlags: _flags,
+        sdkCustomization: _customization,
+      ),
+    );
   }
 
   void idValidationAndMatchFace() {
-    _handleServiceCall(FlutterPluginIdentitySdk.idm_sdk_serviceID10('', 0));
+    _handleServiceCall(
+      FlutterPluginIdentitySdk.idm_sdk_serviceID10(
+        '',
+        0,
+        additionalFlags: _flags,
+        sdkCustomization: _customization,
+      ),
+    );
   }
 
   void identifyCustomer() {
-    _handleServiceCall(FlutterPluginIdentitySdk.idm_sdk_serviceID185());
+    _handleServiceCall(
+      FlutterPluginIdentitySdk.idm_sdk_serviceID185(
+        additionalFlags: _flags,
+        sdkCustomization: _customization,
+      ),
+    );
   }
 
   void liveFaceCheck() {
-    _handleServiceCall(FlutterPluginIdentitySdk.idm_sdk_serviceID660());
+    _handleServiceCall(
+      FlutterPluginIdentitySdk.idm_sdk_serviceID660(
+        additionalFlags: _flags,
+        sdkCustomization: _customization,
+      ),
+    );
   }
 
   void idValidationAndcustomerEnroll() {
     _handleServiceCall(
-      FlutterPluginIdentitySdk.idm_sdk_serviceID50(_uniqueCustomerNumber),
+      FlutterPluginIdentitySdk.idm_sdk_serviceID50(
+        _uniqueCustomerNumber,
+        additionalFlags: _flags,
+        sdkCustomization: _customization,
+      ),
     );
   }
 
   void customerEnrollBiometrics() {
     _handleServiceCall(
-      FlutterPluginIdentitySdk.idm_sdk_serviceID175(_uniqueCustomerNumber),
+      FlutterPluginIdentitySdk.idm_sdk_serviceID175(
+        _uniqueCustomerNumber,
+        additionalFlags: _flags,
+        sdkCustomization: _customization,
+      ),
     );
   }
 
   void customerVerification() {
     _handleServiceCall(
-      FlutterPluginIdentitySdk.idm_sdk_serviceID105(_uniqueCustomerNumber),
+      FlutterPluginIdentitySdk.idm_sdk_serviceID105(
+        _uniqueCustomerNumber,
+        additionalFlags: _flags,
+        sdkCustomization: _customization,
+      ),
     );
   }
 
@@ -236,6 +311,11 @@ class _IdentityServicesPageState extends State<IdentityServicesPage> {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.tune),
+            tooltip: 'SDK Settings',
+            onPressed: _openSettings,
+          ),
           if (_result.isNotEmpty)
             IconButton(
               icon: const Icon(Icons.delete_outline),
@@ -296,6 +376,37 @@ class _IdentityServicesPageState extends State<IdentityServicesPage> {
                         ),
                       ),
                     ),
+                  ),
+                  ListTile(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+                    leading: const Icon(Icons.tune, color: Colors.cyan),
+                    title: const Text('SDK Settings'),
+                    subtitle: Text(
+                      _settings.isEmpty
+                          ? 'SDK defaults'
+                          : '$_changedSettings custom setting(s) applied',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: _openSettings,
+                  ),
+                  ListTile(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+                    leading: const Icon(
+                      Icons.flag_outlined,
+                      color: Colors.cyan,
+                    ),
+                    title: const Text('Request Flags'),
+                    subtitle: Text(
+                      _flagsSaved.toMap().isEmpty
+                          ? 'Account defaults'
+                          : '${_flagsSaved.toMap().length} flag(s) sent: '
+                                '${_flagsSaved.toMap().keys.take(3).join(', ')}'
+                                '${_flagsSaved.toMap().length > 3 ? '…' : ''}',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: _openFlags,
                   ),
                   _buildActionButton('ID Validation', idValidation),
                   _buildActionButton(

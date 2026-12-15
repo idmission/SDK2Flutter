@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_plugin_identity_sdk/flutter_plugin_identity_sdk_method_channel.dart';
+import 'package:flutter_plugin_identity_sdk/idm_options.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -85,6 +86,61 @@ void main() {
       expect(calls.map((c) => c.method),
           ['idm_sdk_serviceID50', 'idm_sdk_serviceID175', 'idm_sdk_serviceID105']);
       expect(calls.map((c) => (c.arguments as Map)['uniqueCustomerNumber']), [11, 12, 13]);
+    });
+
+    test('services send request flags and customization only when set', () async {
+      await platform.idm_sdk_serviceID50(21,
+          additionalFlags: const IdmAdditionalFlags(
+            deDuplicationRequired: true,
+            deduplicationSynchronous: true,
+            deDupDataRequiredInResponse: false,
+            manualReviewRequired: IdmManualReview.forced,
+            clientTraceId: 'trace-1',
+          ),
+          sdkCustomization: const IdmSdkCustomization(
+            android: {'language': 'ES'},
+            ios: {
+              'selfieCapture': {'colors': {'backgroundColor': '#FFFFFF'}},
+            },
+          ));
+      await platform.idm_sdk_serviceID185(
+          additionalFlags: const IdmAdditionalFlags(stripSpecialCharacters: true));
+      await platform.idm_sdk_serviceID20('y', 7, additionalFlags: const IdmAdditionalFlags());
+
+      expect(calls[0].arguments, {
+        'uniqueCustomerNumber': 21,
+        'additionalFlags': {
+          'manualReviewRequired': 'F',
+          'deDuplicationRequired': 'Y',
+          'deduplicationSynchronous': 'Y',
+          'deDupDataRequiredInResponse': 'N',
+          'clientTraceId': 'trace-1',
+        },
+        'sdkCustomization': {
+          'android': {'language': 'ES'},
+          'ios': {
+            'selfieCapture': {'colors': {'backgroundColor': '#FFFFFF'}},
+          },
+        },
+      });
+      expect(calls[1].arguments, {
+        'additionalFlags': {'stripSpecialCharacters': 'Y'},
+      });
+      // Empty options leave the arguments as before.
+      expect(calls[2].arguments, {'captureBack': 'y', 'clientTraceId': 7});
+    });
+
+    test('extra flags are sent as given', () {
+      const flags = IdmAdditionalFlags(
+        detectLiveness: false,
+        customerDataMatchConfig: {'nameMatch': 'Y'},
+        extra: {'newSdkFlag': 'Y'},
+      );
+      expect(flags.toMap(), {
+        'detectLiveness': 'N',
+        'customerDataMatchConfig': {'nameMatch': 'Y'},
+        'newSdkFlag': 'Y',
+      });
     });
 
     test('ID 185, ID 660 and submit_result send no arguments', () async {

@@ -31,7 +31,10 @@ class ViewController: UIViewController {
         var options = AdditionalCustomerWFlagCommonData()
         options.clientTraceId = UserDefaults.standard.string(forKey: "clientTraceId")
         options.sendInputImagesInResponse = .no
+        IdmGeneratedOptions.apply(IdmRequestOptions.flags, to: &options)
+        let restoreUI = IdmRequestOptions.applyUI()
         IDentitySDK.idValidation(from: instance, customerDataOptions: commonCustomerData,options: options) { result1 in
+            restoreUI()
             switch result1 {
             case .success(let validateIdResult):
                 self.emptyResults()
@@ -60,8 +63,10 @@ class ViewController: UIViewController {
         var options = AdditionalCustomerWFlagCommonData()
         options.clientTraceId = UserDefaults.standard.string(forKey: "clientTraceId")
         options.sendInputImagesInResponse = .no
-        
+        IdmGeneratedOptions.apply(IdmRequestOptions.flags, to: &options)
+        let restoreUI = IdmRequestOptions.applyUI()
         IDentitySDK.idValidationAndMatchFace(from: instance, customerDataOptions: commonCustomerData,options: options) { result1 in
+            restoreUI()
             switch result1 {
             case .success(let validateIdMatchFaceResult):
                     self.emptyResults()
@@ -87,7 +92,10 @@ class ViewController: UIViewController {
         let personalData = PersonalCustomerCommonRequestEnrollData(uniqueNumber: UserDefaults.standard.string(forKey: "uniqueCustomerNumber") ?? "0")
         var options = AdditionalCustomerWFlagCommonData()
         options.sendInputImagesInResponse = .no
+        IdmGeneratedOptions.apply(IdmRequestOptions.flags, to: &options)
+        let restoreUI = IdmRequestOptions.applyUI()
           IDentitySDK.idValidationAndCustomerEnroll(from: instance, personalData: personalData, options: options) { result1 in
+            restoreUI()
               switch result1 {
               case .success(let customerEnrollResult):
                       self.emptyResults()
@@ -112,8 +120,11 @@ class ViewController: UIViewController {
     func startCustomerEnrollBiometrics(result: @escaping FlutterResult, instance: UIViewController) {
         let personalData = PersonalCustomerEnrollBiometricsRequestData(uniqueNumber: UserDefaults.standard.string(forKey: "uniqueCustomerNumber") ?? "0")
         let commonCustomerData = CommonCustomerDataRequest()
-        let options = AdditionalCustomerEnrollBiometricRequestData()
+        var options = AdditionalCustomerEnrollBiometricRequestData()
+        IdmGeneratedOptions.apply(IdmRequestOptions.flags, to: &options)
+        let restoreUI = IdmRequestOptions.applyUI()
         IDentitySDK.customerEnrollBiometrics(from: instance, customerDataOptions: commonCustomerData, personalData: personalData, options: options) { result1 in
+            restoreUI()
             switch result1 {
             case .success(let customerEnrollBiometricsResult):
                     self.emptyResults()
@@ -135,9 +146,12 @@ class ViewController: UIViewController {
     // 105 - Customer Verification
     func startCustomerVerification(result: @escaping FlutterResult, instance: UIViewController) {
         let commonCustomerData = CommonCustomerDataRequest()
-        let options = AdditionalCustomerCommonData()
+        var options = AdditionalCustomerCommonData()
+        IdmGeneratedOptions.apply(IdmRequestOptions.flags, to: &options)
+        let restoreUI = IdmRequestOptions.applyUI()
         let personalData = PersonalCustomerVerifyData(uniqueNumber: UserDefaults.standard.string(forKey: "uniqueCustomerNumber") ?? "0")
         IDentitySDK.customerVerification(from: instance, customerDataOptions: commonCustomerData, personalData: personalData, options: options) { result1 in
+            restoreUI()
             switch result1 {
             case .success(let customerVerificationResult):
                     self.emptyResults()
@@ -159,8 +173,11 @@ class ViewController: UIViewController {
     // 185 - Identify Customer
     func startIdentifyCustomer(result: @escaping FlutterResult, instance: UIViewController) {
             let commonCustomerData = CommonCustomerDataRequest()
-            let options = AdditionalCustomerCommonData()
+            var options = AdditionalCustomerCommonData()
+            IdmGeneratedOptions.apply(IdmRequestOptions.flags, to: &options)
+            let restoreUI = IdmRequestOptions.applyUI()
             IDentitySDK.identifyCustomer(from: instance, customerDataOptions: commonCustomerData, options: options) { result1 in
+            restoreUI()
             switch result1 {
             case .success(let customerIdentifyResult):
                     self.emptyResults()
@@ -182,7 +199,12 @@ class ViewController: UIViewController {
     // 660 - Live Face Check
     func startLiveFaceCheck(result: @escaping FlutterResult, instance: UIViewController) {
         // start selfie capture, presenting it from this view controller
-        IDentitySDK.liveFaceCheck(from: instance) { result1 in
+        var options = AdditionalCustomerLiveCheckData()
+        IdmGeneratedOptions.apply(IdmRequestOptions.flags, to: &options)
+        let restoreUI = IdmRequestOptions.applyUI()
+        // Without flags, pass no options, as before.
+        IDentitySDK.liveFaceCheck(from: instance, options: IdmRequestOptions.flags.isEmpty ? nil : options) { result1 in
+            restoreUI()
             switch result1 {
             case .success(let liveFaceCheckResult):
                     self.emptyResults()

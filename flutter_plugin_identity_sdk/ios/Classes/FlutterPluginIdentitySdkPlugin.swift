@@ -12,6 +12,10 @@ public class FlutterPluginIdentitySdkPlugin: NSObject, FlutterPlugin {
   }
 
   public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    if call.method.hasPrefix("idm_sdk_serviceID") {
+        // Optional request flags and capture customization for this call.
+        IdmRequestOptions.set(from: call.arguments)
+    }
     switch call.method {
     case "getSDKInfo":
       result(IDentitySDKHelper.sdkInfo())
